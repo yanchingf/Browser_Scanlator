@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pydantic
+easyocr
+argostranslate
+pillow
+numpy
+python-dotenv
