@@ -11,13 +11,11 @@ from fastapi import FastAPI
 from PIL import Image
 from pydantic import BaseModel
 
-load_dotenv()  # reads .env for any local config/secrets you add later
+load_dotenv() 
 
-# Set gpu=False unless you have a working local CUDA setup
 reader = easyocr.Reader(['ko', 'en'], gpu=False)
 
 app = FastAPI()
-
 
 @app.get("/")
 async def root():
@@ -60,10 +58,12 @@ class ImageRequest(BaseModel):
 
 
 class Textbox(BaseModel):
+    
     text_og: str
     text_t: str
     lang_og: str
     lang_t: str
+    
     x_min: int
     x_max: int
     y_min: int
