@@ -1,6 +1,26 @@
 {
-  "manifest_version": 1,
+  "manifest_version": 3,
   "name": "SleepyScanlator",
   "version": "1.0",
-  "description": "Live translation for text and comics"
+  "description": "Live translation for scrolling text and comics",
+  "icons": "images/icon.png",
+  "permissions": [
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "css": [
+        "src/overlay.css"
+      ]
+    }
+  ]
 }
