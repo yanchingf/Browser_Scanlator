@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "SleepyScanlator",
+  "name": "SheepScans",
   "version": "1.0",
   "description": "Live translation for scrolling text and comics",
-  "icons": "images/icon.png",
+  "icons": {
+    "16": "images/icon.png",
+    "48": "images/icon.png",
+    "128": "images/icon.png"
+  },
   "permissions": [
     "activeTab"
   ],

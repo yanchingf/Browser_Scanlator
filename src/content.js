@@ -1,7 +1,6 @@
 
 const BACKEND_URL = "http://localhost:8000/translate";
 
-
 function imageToBase64(img) {
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth;
@@ -39,7 +38,7 @@ async function translateImage(img) {
     const data = await res.json();
     data.boxes.forEach((box) => drawOverlay(img, box));
   } catch (err) {
-    console.error("SleepyScanlator: translation failed", err);
+    console.error("SheepScans: translation failed", err);
   }
 }
 
