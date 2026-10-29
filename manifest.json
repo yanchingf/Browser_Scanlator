@@ -9,7 +9,8 @@
     "128": "images/icon.png"
   },
   "permissions": [
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "host_permissions": [
     "http://localhost:8000/*"
