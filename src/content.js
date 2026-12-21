@@ -31,12 +31,33 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 loadSettings();
 
 function imageToBase64(img) {
-  const canvas = document.createElement("canvas");
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(img, 0, 0);
-  return canvas.toDataURL("image/png").split(",")[1];
+  // blob:/data: URLs are same-origin and can be read directly in the page
+  const url = img.currentSrc || img.src;
+  if (url.startsWith("data:")) {
+    return Promise.resolve(url.split(",")[1]);
+  }
+  if (url.startsWith("blob:")) {
+    return fetch(url)
+      .then((res) => res.arrayBuffer())
+      .then((buf) => {
+        const bytes = new Uint8Array(buf);
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(binary);
+      });
+  }
+  // http(s) images: fetch in the background worker to bypass CORS tainting
+  return new Promise((resolve, reject) => {
+    chrome.runtime.sendMessage({ type: "fetchImage", url }, (res) => {
+      if (chrome.runtime.lastError || !res || res.error) {
+        reject(new Error(chrome.runtime.lastError?.message || res?.error || "fetch failed"));
+      } else {
+        resolve(res.data);
+      }
+    });
+  });
 }
 
 function drawOverlay(img, box) {
@@ -62,7 +83,7 @@ async function translateImage(img) {
   }
 
   try {
-    const base64 = imageToBase64(img);
+    const base64 = await imageToBase64(img);
     const res = await fetch(BACKEND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
