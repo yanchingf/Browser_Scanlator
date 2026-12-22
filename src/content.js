@@ -84,15 +84,27 @@ async function translateImage(img) {
 
   try {
     const base64 = await imageToBase64(img);
-    const res = await fetch(BACKEND_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ image_base64: base64, lang_og: "ko", lang_t: settings.targetLang }),
+    // Route through the background worker: page-context fetches to
+    // http://localhost are blocked as mixed content / private network access
+    const data = await new Promise((resolve, reject) => {
+      chrome.runtime.sendMessage(
+        {
+          type: "translateImage",
+          url: BACKEND_URL,
+          payload: { image_base64: base64, lang_og: "ko", lang_t: settings.targetLang },
+        },
+        (res) => {
+          if (chrome.runtime.lastError || !res || res.error) {
+            reject(new Error(chrome.runtime.lastError?.message || res?.error || "translate failed"));
+          } else {
+            resolve(res.data);
+          }
+        }
+      );
     });
-    const data = await res.json();
     data.boxes.forEach((box) => drawOverlay(img, box));
   } catch (err) {
-    console.error("SheepScans: translation failed", err);
+    console.error("SheepScans: translation failed", err?.name || "Error", err?.message || err);
   }
 }
 

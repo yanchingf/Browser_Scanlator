@@ -17,15 +17,31 @@ function arrayBufferToBase64(buffer) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type !== "fetchImage") return;
+  if (msg.type === "fetchImage") {
+    fetch(msg.url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((buf) => sendResponse({ data: arrayBufferToBase64(buf) }))
+      .catch((err) => sendResponse({ error: err?.message || String(err) }));
 
-  fetch(msg.url)
-    .then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.arrayBuffer();
+    return true; // keep channel open for async response
+  }
+
+  if (msg.type === "translateImage") {
+    fetch(msg.url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(msg.payload),
     })
-    .then((buf) => sendResponse({ data: arrayBufferToBase64(buf) }))
-    .catch((err) => sendResponse({ error: String(err) }));
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => sendResponse({ data }))
+      .catch((err) => sendResponse({ error: err?.message || String(err) }));
 
-  return true; // keep channel open for async response
+    return true; // keep channel open for async response
+  }
 });
